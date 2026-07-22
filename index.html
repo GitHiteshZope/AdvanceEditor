@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<!-- FINAL VERSION 1.0.0 — locked client deliverable (FinalEditor). -->
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="editor-version" content="1.0.0-final" />
+  <title>Advance Editor</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #1a73e8;
+      --accent2: #7c3a29;
+      --hover: #f1f3f4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header {
+      padding: 10px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    header p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 980px;
+      line-height: 1.5;
+    }
+
+    /* ---- toolbar ---- */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      align-items: center;
+      padding: 7px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #444746;
+    }
+
+    .tb-btn:hover {
+      background: var(--hover);
+    }
+
+    .tb-btn.active {
+      background: #d3e3fd;
+      color: #0b57d0;
+    }
+
+    .tb-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .tb-btn.bold {
+      font-weight: 700;
+    }
+
+    .tb-btn.ital {
+      font-style: italic;
+    }
+
+    .tb-btn.und {
+      text-decoration: underline;
+    }
+
+    .tb-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--line);
+      margin: 0 5px;
+    }
+
+    .tb-sel {
+      height: 30px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      font-size: 13px;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+
+    .tb-size {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      height: 30px;
+      overflow: hidden;
+    }
+
+    .tb-size button {
+      width: 24px;
+      height: 28px;
+      border: 0;
+      background: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      color: #444;
+    }
+
+    .tb-size button:hover {
+      background: var(--hover);
+    }
+
+    .tb-size input {
+      width: 34px;
+      height: 28px;
+      border: 0;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .tb-color {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tb-color:hover {
+      background: var(--hover);
+    }
+
+    .tb-color .glyph {
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .tb-color .bar {
+      width: 18px;
+      height: 4px;
+      border-radius: 1px;
+      margin-top: 1px;
+    }
+
+    .tb-color input[type=color] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .tb-spacer {
+      flex: 1;
+    }
+
+    .tb-plain {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .tb-plain:hover {
+      background: var(--hover);
+    }
+
+    .tb-plain.danger {
+      color: #b3261e;
+      border-color: #f3c1bd;
+    }
+
+    .wrap {
+      display: flex;
+      gap: 16px;
+      padding: 16px 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .controls {
+      width: 240px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      flex: none;
+    }
+
+    .controls h2 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin: 16px 0 10px;
+    }
+
+    .controls h2:first-child {
+      margin-top: 0;
+    }
+
+    .row {
+      margin-bottom: 13px;
+    }
+
+    .row label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .row .val {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    input[type=range] {
+      width: 100%;
+    }
+
+    .seg {
+      display: flex;
+      gap: 6px;
+    }
+
+    .seg button {
+      flex: 1;
+      padding: 7px 4px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .objpanel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfe;
+    }
+
+    .objpanel.empty {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 18px 12px;
+    }
+
+    .stagewrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .canvas-host {
+      position: relative;
+      width: 880px;
+      max-width: 100%;
+    }
+
+    canvas {
+      display: block;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      cursor: text;
+      touch-action: none;
+    }
+
+    canvas.dropping {
+      outline: 3px dashed var(--accent);
+      outline-offset: -3px;
+    }
+
+    #hidden-input {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      resize: none;
+      overflow: hidden;
+      white-space: pre;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      max-width: 880px;
+      line-height: 1.55;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e8f0fe;
+      color: #1967d2;
+      margin-left: 6px;
+    }
+
+    code {
+      background: #f3f4f6;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .small {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .danger {
+      color: #b3261e;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Advance Editor <span class="pill">v1.0 final</span></h1>
+  </header>
+
+  <div class="toolbar" id="toolbar">
+    <button class="tb-btn" id="btnUndo" title="Undo (Ctrl+Z)">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M12.5 8c-2.6 0-5 1-6.8 2.6L3 8v7h7l-2.8-2.8C8.6 11.2 10.4 10.5 12.5 10.5c3.5 0 6.5 2.3 7.6 5.4l2.4-.8C21 11.1 17.1 8 12.5 8z" />
+      </svg>
+    </button>
+    <button class="tb-btn" id="btnRedo" title="Redo (Ctrl+Y)">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M18.3 10.6C16.5 9 14.1 8 11.5 8 6.9 8 3 11.1 1.5 15.1l2.4.8c1.1-3.1 4.1-5.4 7.6-5.4 2.1 0 3.9.7 5.3 1.7L14 15h7V8l-2.7 2.6z" />
+      </svg>
+    </button>
+    <div class="tb-sep"></div>
+
+    <select class="tb-sel" id="selStyle" title="Paragraph style">
+      <option value="normal">Normal text</option>
+      <option value="title">Title</option>
+      <option value="subtitle">Subtitle</option>
+      <option value="h1">Heading 1</option>
+      <option value="h2">Heading 2</option>
+      <option value="h3">Heading 3</option>
+    </select>
+    <div class="tb-sep"></div>
+
+    <select class="tb-sel" id="selFont" title="Font" style="min-width:120px;"></select>
+    <div class="tb-sep"></div>
+
+    <div class="tb-size" title="Font size">
+      <button id="sizeDec">−</button>
+      <input id="sizeInput" type="number" min="6" max="120" value="15" />
+      <button id="sizeInc">+</button>
+    </div>
+    <div class="tb-sep"></div>
+
+    <button class="tb-btn bold" id="btnBold" title="Bold (Ctrl+B)">B</button>
+    <button class="tb-btn ital" id="btnItalic" title="Italic (Ctrl+I)">I</button>
+    <button class="tb-btn und" id="btnUnderline" title="Underline (Ctrl+U)">U</button>
+
+    <label class="tb-color" id="wrapTextColor" title="Text color">
+      <span class="glyph">A</span><span class="bar" id="textColorBar" style="background:#1f2937;"></span>
+      <input type="color" id="colorText" value="#1f2937" />
+    </label>
+    <label class="tb-color" id="wrapHlColor" title="Highlight color">
+      <span class="glyph" style="background:#fff34d;border-radius:2px;padding:0 2px;">A</span><span class="bar"
+        id="hlColorBar" style="background:#fff34d;"></span>
+      <input type="color" id="colorHl" value="#fff34d" />
+    </label>
+    <button class="tb-btn" id="btnHlNone" title="Remove highlight" style="font-size:11px;">✕HL</button>
+    <div class="tb-sep"></div>
+
+    <select class="tb-sel" id="selAlign" title="Alignment">
+      <option value="left">Left</option>
+      <option value="center">Center</option>
+      <option value="right">Right</option>
+      <option value="justify">Justify</option>
+    </select>
+    <select class="tb-sel" id="selSpacing" title="Line spacing">
+      <option value="1">Single</option>
+      <option value="1.15" selected>1.15</option>
+      <option value="1.5">1.5</option>
+      <option value="2">Double</option>
+    </select>
+    <div class="tb-sep"></div>
+
+    <button class="tb-btn" id="btnCheck" title="Checklist">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 5h2v2H3V5zm0 6h2v2H3v-2zm0 6h2v2H3v-2zM7 5h14v2H7V5zm0 6h14v2H7v-2zm0 6h14v2H7v-2z" />
+      </svg>
+    </button>
+    <button class="tb-btn" id="btnBullet" title="Bulleted list">
+      <svg viewBox="0 0 24 24">
+        <circle cx="4" cy="6" r="2" />
+        <circle cx="4" cy="12" r="2" />
+        <circle cx="4" cy="18" r="2" />
+        <path d="M9 5h12v2H9V5zm0 6h12v2H9v-2zm0 6h12v2H9v-2z" />
+      </svg>
+    </button>
+    <button class="tb-btn" id="btnNumber" title="Numbered list">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M2 17h2v.5H3v1h1V19H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2v1zm7-6v2h12V5H9zm0 14h12v-2H9v2zm0-6h12v-2H9v2z" />
+      </svg>
+    </button>
+    <button class="tb-btn" id="btnOutdent" title="Decrease indent">
+      <svg viewBox="0 0 24 24">
+        <path d="M11 17h10v-2H11v2zm0-8h10V7H11v2zm0 4h10v-2H11v2zM3 12l4 4V8l-4 4zM3 5v2h18V5H3zm0 14h18v-2H3v2z" />
+      </svg>
+    </button>
+    <button class="tb-btn" id="btnIndent" title="Increase indent">
+      <svg viewBox="0 0 24 24">
+        <path d="M3 17h18v-2H3v2zm0-8v6l4-3-4-3zm8 0h10V7H11v2zm0 4h10v-2H11v2zM3 5v2h18V5H3zm8 8h10v-2H11v2z" />
+      </svg>
+    </button>
+
+    <div class="tb-spacer"></div>
+    <label class="tb-plain">Insert image<input id="fileInput" type="file" accept="image/*" multiple hidden /></label>
+    <button class="tb-plain" id="printPdf">Print / PDF</button>
+    <button class="tb-plain" id="loadSample">Sample</button>
+    <button class="tb-plain danger" id="clearText">Clear</button>
+  </div>
+
+  <div class="wrap">
+    <div class="controls">
+      <h2>Page</h2>
+      <div class="row">
+        <label>Columns: <span class="val" id="colsVal">2</span></label>
+        <input type="range" id="cols" min="1" max="5" value="2" />
+      </div>
+      <div class="row">
+        <label>Column gap: <span class="val" id="gapVal">28</span>px</label>
+        <input type="range" id="gap" min="8" max="56" value="28" />
+      </div>
+      <div class="row">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
+          <input type="checkbox" id="guides" checked /> Show column guides
+        </label>
+      </div>
+
+      <h2>Selected image</h2>
+      <div id="objpanel" class="objpanel empty">No image selected. Click an image to set its wrap.</div>
+    </div>
+
+    <div class="stagewrap">
+      <div class="canvas-host" id="host">
+        <canvas id="cv" width="880" height="680"></canvas>
+        <textarea id="hidden-input" autocapitalize="off" autocomplete="off" autocorrect="off"
+          spellcheck="false"></textarea>
+      </div>
+      <div class="hint" id="status"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================== DOM
+      const cv = document.getElementById('cv');
+      const ctx = cv.getContext('2d');
+      const ta = document.getElementById('hidden-input');
+
+      // ============================================================== fonts / styles
+      const DEFAULT_FONT = 'Georgia, "Times New Roman", serif';
+      const FONTS = [
+        ['Georgia, "Times New Roman", serif', 'Georgia'],
+        ['Arial, Helvetica, sans-serif', 'Arial'],
+        ['"Times New Roman", Times, serif', 'Times New Roman'],
+        ['"Courier New", monospace', 'Courier New'],
+        ['Verdana, Geneva, sans-serif', 'Verdana'],
+        ['"Trebuchet MS", sans-serif', 'Trebuchet MS'],
+        ['Roboto, Arial, sans-serif', 'Roboto'],
+      ];
+      const STYLES = {
+        normal: { size: 15, b: false, color: '#1f2937' },
+        title: { size: 30, b: true, color: '#1f2937' },
+        subtitle: { size: 16, b: false, color: '#6b7280' },
+        h1: { size: 22, b: true, color: '#1f2937' },
+        h2: { size: 18, b: true, color: '#1f2937' },
+        h3: { size: 16, b: true, color: '#444746' },
+      };
+
+      // ============================================================== state
+      const state = { width: 880, height: 680, padding: 26, cols: 2, gap: 28, guides: true };
+
+      const SAMPLE =
+        "Advance editor\n" +
+        "\n" +
+        "What is Lorem Ipsum? Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.\n" +
+        "It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.\n" +
+        "Designers at Letraset and James Mosley, the librarian at St Bride Printing Library, took a 1914 Cicero translation and scrambled it to make dummy text for the Body Type specimen sheets. Contrary to popular belief, Lorem Ipsum is not simply random text — it has roots in classical Latin literature from 45 BC.";
+
+      function defaultAttr() { return { b: false, i: false, u: false, color: '#1f2937', hl: null, font: DEFAULT_FONT, size: 15 }; }
+      function cloneAttr(a) { return { b: a.b, i: a.i, u: a.u, color: a.color, hl: a.hl, font: a.font, size: a.size }; }
+      function sameFmt(a, b) { return a.b === b.b && a.i === b.i && a.u === b.u && a.color === b.color && a.size === b.size && a.font === b.font; }
+      function defaultPara() { return { align: 'left', indent: 0, list: null, checked: false, spacing: 1.15, style: 'normal', size: 15 }; }
+
+      const doc = { text: '', fmt: [], paras: [] };
+      const sel = { anchor: 0, focus: 0 };
+      let typingFmt = null;
+      let preferredCaretX = null;
+
+      let objIdSeq = 1;
+      const objects = [];          // {id,type,x,y,w,h,mode,margin,img,color,label,ratio,anchor,_placed}
+      let selectedObjId = null;
+
+      let lastLines = [];
+      let lastResult = null;
+      let checkRects = [];         // {paraIndex,x,y,s}
+      let caretVisible = true;
+      let exporting = false;
+
+      // ============================================================== document init
+      function initDoc(text, styleHeadings) {
+        doc.text = text;
+        doc.fmt = [];
+        for (let i = 0; i < text.length; i++) doc.fmt.push(defaultAttr());
+        doc.paras = [];
+        const n = paraBounds().length;
+        for (let i = 0; i < n; i++) doc.paras.push(defaultPara());
+        sel.anchor = sel.focus = 0;
+        typingFmt = null;
+        if (styleHeadings) {
+          applyStyleToPara(0, 'title');
+          if (doc.paras.length > 1) applyStyleToPara(1, 'subtitle');
+        }
+      }
+
+      // ============================================================== paragraphs
+      function paraBounds() {
+        const arr = [];
+        let s = 0;
+        for (let i = 0; i < doc.text.length; i++) if (doc.text[i] === '\n') { arr.push({ start: s, end: i }); s = i + 1; }
+        arr.push({ start: s, end: doc.text.length });
+        return arr;
+      }
+      function paraIndexAt(off) { let n = 0; for (let i = 0; i < off; i++) if (doc.text[i] === '\n') n++; return n; }
+      function syncParas() {
+        const n = paraBounds().length;
+        while (doc.paras.length < n) doc.paras.push(defaultPara());
+        if (doc.paras.length > n) doc.paras.length = n;
+        if (doc.fmt.length !== doc.text.length) {
+          while (doc.fmt.length < doc.text.length) doc.fmt.push(defaultAttr());
+          doc.fmt.length = doc.text.length;
+        }
+      }
+      function applyStyleToPara(p, name) {
+        const st = STYLES[name];
+        const b = paraBounds()[p];
+        for (let k = b.start; k < b.end; k++) { doc.fmt[k].size = st.size; doc.fmt[k].b = st.b; doc.fmt[k].color = st.color; }
+        doc.paras[p].style = name; doc.paras[p].size = st.size;
+      }
+
+      // ============================================================== measurement cache
+      const measCache = new Map();
+      function fontStringFor(a) { return (a.i ? 'italic ' : '') + (a.b ? 'bold ' : '') + a.size + 'px ' + a.font; }
+      function measureChar(ch, a) {
+        const key = a.size + '|' + a.font + '|' + (a.b ? 1 : 0) + (a.i ? 1 : 0) + '|' + ch;
+        let v = measCache.get(key);
+        if (v === undefined) { ctx.font = fontStringFor(a); v = ctx.measureText(ch).width; measCache.set(key, v); }
+        return v;
+      }
+
+      // ============================================================== geometry (image obstacles)
+      function columnRects() {
+        const innerW = state.width - 2 * state.padding;
+        const colW = (innerW - state.gap * (state.cols - 1)) / state.cols;
+        const rects = [];
+        for (let i = 0; i < state.cols; i++) {
+          const left = state.padding + i * (colW + state.gap);
+          rects.push({ left, right: left + colW, top: state.padding, bottom: state.height - state.padding, w: colW, index: i });
+        }
+        return rects;
+      }
+      function columnAtX(x) {
+        const cols = columnRects();
+        for (const c of cols) if (x >= c.left - state.gap / 2 && x <= c.right + state.gap / 2) return c;
+        return x < cols[0].left ? cols[0] : cols[cols.length - 1];
+      }
+      function exclusionOf(ob) { const m = ob.margin; return { left: ob.x - m, right: ob.x + ob.w + m, top: ob.y - m, bottom: ob.y + ob.h + m }; }
+      function minStripFor(colW) { return Math.max(96, Math.round(colW * 0.42)); }
+
+      function freeSegments(col, top, bottom) {
+        const blocked = [];
+        for (const ob of objects) {
+          const ex = exclusionOf(ob);
+          if (!(ex.bottom > top && ex.top < bottom)) continue;
+          if (!(ex.right > col.left && ex.left < col.right)) continue;
+          if (ob.mode === 'wrap') {
+            const L = Math.max(ex.left, col.left), R = Math.min(ex.right, col.right);
+            if (R > L) blocked.push([L, R]);
+          } else blocked.push([col.left, col.right]);
+        }
+        if (!blocked.length) return [{ l: col.left, r: col.right, full: true }];
+        blocked.sort((a, b) => a[0] - b[0]);
+        const merged = [blocked[0].slice()];
+        for (let i = 1; i < blocked.length; i++) {
+          const t = merged[merged.length - 1];
+          if (blocked[i][0] <= t[1]) t[1] = Math.max(t[1], blocked[i][1]); else merged.push(blocked[i].slice());
+        }
+        const segs = []; let cursor = col.left;
+        for (const [L, R] of merged) { if (L > cursor) segs.push({ l: cursor, r: Math.min(L, col.right), full: false }); cursor = Math.max(cursor, R); }
+        if (cursor < col.right) segs.push({ l: cursor, r: col.right, full: (cursor === col.left) });
+        return segs;
+      }
+
+      // ============================================================== line metrics
+      function paraMaxSize(p) {
+        const b = paraBounds()[p];
+        let m = (doc.paras[p] && doc.paras[p].size) || 15;
+        for (let k = b.start; k < b.end; k++) m = Math.max(m, doc.fmt[k].size);
+        return m;
+      }
+      function paraLineHeight(p) {
+        const pa = doc.paras[p] || defaultPara();
+        return Math.round(paraMaxSize(p) * 1.32 * (pa.spacing || 1.15)) + 2;
+      }
+      function fillLine(start, paraEnd, avail) {
+        let x = 0, lastSpace = -1, k = start;
+        while (k < paraEnd) {
+          const ch = doc.text[k]; const w = measureChar(ch, doc.fmt[k]);
+          if (x + w > avail && k > start) { if (lastSpace >= start) return lastSpace + 1; return k; }
+          if (ch === ' ') lastSpace = k;
+          x += w; k++;
+        }
+        return paraEnd;
+      }
+      function buildCaretX(start, end, segLeft, avail, align) {
+        let lastNonSpace = end - 1;
+        while (lastNonSpace >= start && doc.text[lastNonSpace] === ' ') lastNonSpace--;
+        const contentEnd = lastNonSpace + 1;
+        let used = 0, gaps = 0;
+        for (let k = start; k < contentEnd; k++) { const ch = doc.text[k]; used += measureChar(ch, doc.fmt[k]); if (ch === ' ') gaps++; }
+        const justify = align === 'justify' && gaps > 0;
+        const extra = justify ? Math.max(0, (avail - used) / gaps) : 0;
+        let offset = 0;
+        if (!justify) { if (align === 'center') offset = Math.max(0, (avail - used) / 2); else if (align === 'right') offset = Math.max(0, avail - used); }
+        const caretX = [segLeft + offset]; let x = segLeft + offset;
+        for (let k = start; k < end; k++) { const ch = doc.text[k]; let w = measureChar(ch, doc.fmt[k]); if (ch === ' ' && k < contentEnd && justify) w += extra; x += w; caretX.push(x); }
+        return caretX;
+      }
+
+      // ============================================================== list numbering
+      function computeListNumbers() {
+        const bounds = paraBounds();
+        const nums = new Array(bounds.length).fill(0);
+        const counters = {};
+        for (let p = 0; p < bounds.length; p++) {
+          const pa = doc.paras[p] || defaultPara();
+          if (pa.list === 'number') {
+            const lvl = pa.indent;
+            counters[lvl] = (counters[lvl] || 0) + 1;
+            for (const k in counters) if (+k > lvl) counters[k] = 0;
+            nums[p] = counters[lvl];
+          } else for (const k in counters) counters[k] = 0;
+        }
+        return nums;
+      }
+
+      // ============================================================== composition
+      function layout() {
+        const cols = columnRects();
+        const bounds = paraBounds();
+        const listNums = computeListNumbers();
+        const lines = [];
+
+        const inlineQueue = objects.filter(o => o.mode === 'inline').sort((a, b) => (a.anchor || 0) - (b.anchor || 0));
+        objects.forEach(o => { if (o.mode === 'inline') o._placed = false; });
+
+        let colIndex = 0, y = cols[0].top, overflow = false, placedTo = doc.text.length;
+        const nextColumn = () => { colIndex++; if (colIndex < cols.length) y = cols[colIndex].top; };
+
+        outer:
+        for (let pi = 0; pi < bounds.length; pi++) {
+          const para = bounds[pi];
+          const pa = doc.paras[pi] || defaultPara();
+          const lh = paraLineHeight(pi);
+          const indentPx = pa.indent * 34;
+          const markerW = pa.list ? 24 : 0;
+          let firstLine = true;
+          let idx = para.start;
+
+          while (true) {
+            if (colIndex >= cols.length) { overflow = true; placedTo = idx; break outer; }
+            const col = cols[colIndex];
+            if (y + lh > col.bottom) { nextColumn(); continue; }
+
+            // place inline images anchored here
+            let placedInline = false;
+            for (const ob of inlineQueue) {
+              if (ob._placed) continue;
+              if ((ob.anchor || 0) <= idx) {
+                ob.x = col.left; ob.w = Math.min(ob.w, col.w); ob.y = y; ob._placed = true;
+                y += ob.h + ob.margin * 2; placedInline = true; break;
+              }
+            }
+            if (placedInline) continue;
+
+            const segs = freeSegments(col, y, y + lh);
+            if (!segs.length) { y += lh; continue; }
+            let seg = segs[0];
+            for (const s of segs) if ((s.r - s.l) > (seg.r - seg.l)) seg = s;
+            if (!seg.full && (seg.r - seg.l) < minStripFor(col.w)) { y += lh; continue; }
+
+            const segLeft = seg.l + indentPx + markerW;
+            const avail = seg.r - segLeft;
+            if (avail < 40) { y += lh; continue; }
+
+            if (idx >= para.end) {
+              const caretX = buildCaretX(idx, idx, segLeft, avail, pa.align);
+              lines.push({
+                start: idx, end: idx, y, lh, colIndex, segLeft, caretX, paraIndex: pi,
+                marker: firstLine ? makeMarker(pa, listNums[pi], seg.l + indentPx) : null
+              });
+              y += lh; break;
+            }
+
+            let end = fillLine(idx, para.end, avail);
+            if (end <= idx) end = idx + 1;
+            const isLast = end >= para.end;
+            const effAlign = (pa.align === 'justify' && (!seg.full || isLast)) ? 'left' : pa.align;
+            const caretX = buildCaretX(idx, end, segLeft, avail, effAlign);
+            lines.push({
+              start: idx, end, y, lh, colIndex, segLeft, caretX, paraIndex: pi,
+              marker: firstLine ? makeMarker(pa, listNums[pi], seg.l + indentPx) : null
+            });
+            y += lh; idx = end; firstLine = false;
+            if (idx >= para.end) break;
+          }
+        }
+        return { lines, overflow, placedTo, cols };
+      }
+      function makeMarker(pa, num, x) {
+        if (!pa.list) return null;
+        if (pa.list === 'bullet') return { type: 'bullet', x };
+        if (pa.list === 'check') return { type: 'check', x, checked: pa.checked };
+        if (pa.list === 'number') return { type: 'number', x, text: num + '.' };
+        return null;
+      }
+
+      // ============================================================== selection helpers
+      function selRange() { return [Math.min(sel.anchor, sel.focus), Math.max(sel.anchor, sel.focus)]; }
+      function hasSelection() { return sel.anchor !== sel.focus; }
+      function clampIndex(i) { return Math.max(0, Math.min(doc.text.length, i)); }
+      function setCaret(i, extend) { i = clampIndex(i); sel.focus = i; if (!extend) sel.anchor = i; caretVisible = true; preferredCaretX = null; }
+      function clearTyping() { typingFmt = null; }
+
+      function lineForIndex(idx) { for (const ln of lastLines) if (idx >= ln.start && idx <= ln.end) return ln; return lastLines[lastLines.length - 1] || null; }
+      function caretXForIndex(idx) {
+        const ln = lineForIndex(idx);
+        if (!ln) return { x: state.padding, y: state.padding, lh: 23 };
+        const k = Math.max(0, Math.min(ln.caretX.length - 1, idx - ln.start));
+        return { x: ln.caretX[k], y: ln.y, lh: ln.lh };
+      }
+      function indexFromPoint(px, py) {
+        if (!lastLines.length) return 0;
+        const col = columnAtX(px);
+        let pool = lastLines.filter(l => l.colIndex === col.index);
+        if (!pool.length) pool = lastLines;
+        let best = pool[0], bestD = Infinity;
+        for (const ln of pool) { const d = Math.abs((ln.y + ln.lh / 2) - py); if (d < bestD) { bestD = d; best = ln; } }
+        let k = 0, kd = Infinity;
+        for (let i = 0; i < best.caretX.length; i++) { const d = Math.abs(best.caretX[i] - px); if (d < kd) { kd = d; k = i; } }
+        return best.start + k;
+      }
+
+      // ============================================================== history (undo / redo)
+      const undoStack = [], redoStack = [];
+      let typingTimer = null;
+      function cloneObjForHistory(o) { return { id: o.id, type: o.type, x: o.x, y: o.y, w: o.w, h: o.h, mode: o.mode, margin: o.margin, img: o.img, color: o.color, label: o.label, ratio: o.ratio, anchor: o.anchor, _placed: o._placed }; }
+      function snapshot() {
+        return {
+          text: doc.text, fmt: doc.fmt.map(cloneAttr), paras: doc.paras.map(p => ({ ...p })),
+          anchor: sel.anchor, focus: sel.focus,
+          objects: objects.map(cloneObjForHistory), selectedObjId,
+          cols: state.cols, gap: state.gap,
+        };
+      }
+      function pushHistory() { undoStack.push(snapshot()); if (undoStack.length > 250) undoStack.shift(); redoStack.length = 0; }
+      function pushHistoryDebounced() { if (typingTimer) { clearTimeout(typingTimer); typingTimer = setTimeout(() => typingTimer = null, 700); return; } pushHistory(); typingTimer = setTimeout(() => typingTimer = null, 700); }
+      function restore(s) {
+        doc.text = s.text; doc.fmt = s.fmt.map(cloneAttr); doc.paras = s.paras.map(p => ({ ...p }));
+        sel.anchor = s.anchor; sel.focus = s.focus;
+        objects.length = 0; for (const o of s.objects) objects.push(cloneObjForHistory(o));
+        selectedObjId = s.selectedObjId;
+        state.cols = s.cols; state.gap = s.gap;
+        syncPageControls();
+        clearTyping(); renderObjPanel(); updateToolbar(); draw();
+      }
+      // push a single history entry at the start of a slider / wheel gesture (captures the pristine before-state)
+      function historyOnceFor(el) {
+        let dirty = false;
+        const begin = () => { if (!dirty) { pushHistory(); dirty = true; } };
+        el.addEventListener('pointerdown', begin);
+        el.addEventListener('keydown', begin);
+        el.addEventListener('change', () => { dirty = false; });
+      }
+      function syncPageControls() {
+        const c = document.getElementById('cols'), cv2 = document.getElementById('colsVal');
+        const g = document.getElementById('gap'), gv = document.getElementById('gapVal');
+        if (c) { c.value = state.cols; cv2.textContent = state.cols; }
+        if (g) { g.value = state.gap; gv.textContent = state.gap; }
+      }
+      function undo() { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); }
+      function redo() { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); }
+
+      // ============================================================== editing primitives
+      function deleteRange(a, b) {
+        if (a >= b) return false;
+        const pa = paraIndexAt(a), pb = paraIndexAt(b);
+        doc.text = doc.text.slice(0, a) + doc.text.slice(b);
+        doc.fmt.splice(a, b - a);
+        if (pb > pa) doc.paras.splice(pa + 1, pb - pa);
+        sel.anchor = sel.focus = a;
+        return true;
+      }
+      function attrForInsert() {
+        if (typingFmt) return cloneAttr(typingFmt);
+        const i = sel.focus;
+        if (i > 0 && doc.text[i - 1] !== '\n' && doc.fmt[i - 1]) return cloneAttr(doc.fmt[i - 1]);
+        if (i < doc.text.length && doc.fmt[i]) return cloneAttr(doc.fmt[i]);
+        const p = doc.paras[paraIndexAt(i)]; const a = defaultAttr(); if (p) { a.size = p.size; }
+        return a;
+      }
+      function insertText(str) {
+        pushHistoryDebounced();
+        const [a, b] = selRange();
+        if (a !== b) deleteRange(a, b);
+        const i = sel.focus;
+        const pIndex = paraIndexAt(i);
+        const base = attrForInsert();
+        const entries = []; for (let c = 0; c < str.length; c++) entries.push(cloneAttr(base));
+        doc.text = doc.text.slice(0, i) + str + doc.text.slice(i);
+        doc.fmt.splice(i, 0, ...entries);
+        const nls = (str.match(/\n/g) || []).length;
+        if (nls > 0) { const src = doc.paras[pIndex] || defaultPara(); const clones = []; for (let k = 0; k < nls; k++) clones.push({ ...src, checked: false }); doc.paras.splice(pIndex + 1, 0, ...clones); }
+        sel.anchor = sel.focus = i + str.length;
+      }
+      function enter() {
+        const pi = paraIndexAt(sel.focus);
+        const pa = doc.paras[pi];
+        const b = paraBounds()[pi];
+        // empty list item -> exit the list instead of adding a bullet
+        if (pa && pa.list && b.start === b.end) { pushHistory(); pa.list = null; pa.indent = Math.max(0, pa.indent); updateToolbar(); draw(); return; }
+        insertText('\n'); draw();
+      }
+      function backspace() {
+        const [a, b] = selRange();
+        if (a !== b) { pushHistory(); deleteRange(a, b); afterEdit(); return; }
+        const pi = paraIndexAt(sel.focus);
+        const pb = paraBounds()[pi];
+        const pa = doc.paras[pi];
+        if (sel.focus === pb.start && pa && (pa.list || pa.indent > 0)) { pushHistory(); if (pa.list) pa.list = null; else pa.indent = Math.max(0, pa.indent - 1); updateToolbar(); draw(); return; }
+        if (sel.focus > 0) { pushHistoryDebounced(); deleteRange(sel.focus - 1, sel.focus); }
+        afterEdit();
+      }
+      function forwardDelete() {
+        const [a, b] = selRange();
+        if (a !== b) { pushHistory(); deleteRange(a, b); afterEdit(); return; }
+        if (sel.focus < doc.text.length) { pushHistoryDebounced(); deleteRange(sel.focus, sel.focus + 1); }
+        afterEdit();
+      }
+      function afterEdit() { clampAnchors(); updateToolbar(); draw(); }
+      function clampAnchors() { for (const o of objects) if (o.mode === 'inline') o.anchor = Math.min(o.anchor || 0, doc.text.length); }
+
+      // ============================================================== character formatting
+      function curAttr() {
+        const [a, b] = selRange();
+        if (a !== b) return doc.fmt[a] || defaultAttr();
+        if (typingFmt) return typingFmt;
+        return attrForInsert();
+      }
+      function toggleChar(key) {
+        const [a, b] = selRange();
+        if (a === b) { const base = typingFmt ? typingFmt : attrForInsert(); base[key] = !base[key]; typingFmt = base; }
+        else { pushHistory(); let all = true; for (let k = a; k < b; k++) if (!doc.fmt[k][key]) { all = false; break; } for (let k = a; k < b; k++) doc.fmt[k][key] = !all; }
+        updateToolbar(); draw(); ta.focus({ preventScroll: true });
+      }
+      function setChar(key, val) {
+        const [a, b] = selRange();
+        if (a === b) { const base = typingFmt ? typingFmt : attrForInsert(); base[key] = val; typingFmt = base; }
+        else { pushHistory(); for (let k = a; k < b; k++) doc.fmt[k][key] = val; }
+        updateToolbar(); draw(); ta.focus({ preventScroll: true });
+      }
+      function changeSize(delta, absolute) {
+        const cur = curAttr().size;
+        const val = absolute != null ? absolute : Math.max(6, Math.min(120, cur + delta));
+        setChar('size', val);
+      }
+
+      // ============================================================== paragraph formatting
+      function applyPara(fn) {
+        pushHistory();
+        const [a, b] = selRange();
+        const p0 = paraIndexAt(a), p1 = paraIndexAt(b);
+        for (let p = p0; p <= p1; p++) { if (!doc.paras[p]) doc.paras[p] = defaultPara(); fn(doc.paras[p], p); }
+        updateToolbar(); draw(); ta.focus({ preventScroll: true });
+      }
+      function setStyle(name) {
+        pushHistory();
+        const st = STYLES[name];
+        const [a, b] = selRange();
+        const p0 = paraIndexAt(a), p1 = paraIndexAt(b);
+        const bounds = paraBounds();
+        for (let p = p0; p <= p1; p++) {
+          const r = bounds[p];
+          for (let k = r.start; k < r.end; k++) { doc.fmt[k].size = st.size; doc.fmt[k].b = st.b; doc.fmt[k].color = st.color; }
+          if (!doc.paras[p]) doc.paras[p] = defaultPara();
+          doc.paras[p].style = name; doc.paras[p].size = st.size;
+        }
+        clearTyping(); updateToolbar(); draw(); ta.focus({ preventScroll: true });
+      }
+      function toggleList(type) { applyPara(p => { p.list = (p.list === type) ? null : type; }); }
+      function indentBy(d) { applyPara(p => { p.indent = Math.max(0, Math.min(10, p.indent + d)); }); }
+
+      // ============================================================== objects (images)
+      function topObjectAt(px, py) { for (let i = objects.length - 1; i >= 0; i--) { const o = objects[i]; if (px >= o.x && px <= o.x + o.w && py >= o.y && py <= o.y + o.h) return o; } return null; }
+      function getSelectedObj() { return objects.find(o => o.id === selectedObjId) || null; }
+      function handleRect(o) { return { x: o.x + o.w - 14, y: o.y + o.h - 14, w: 14, h: 14 }; }
+      function inHandle(o, px, py) { const h = handleRect(o); return px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h; }
+      function addImageObject(src, isDataUrl, dropX, dropY) {
+        pushHistory();
+        const img = new Image();
+        const o = { id: objIdSeq++, type: 'image', x: dropX != null ? dropX : 150, y: dropY != null ? dropY : 150, w: 240, h: 160, mode: 'wrap', margin: 12, img, color: null, label: '', ratio: 1, anchor: 0, _placed: false };
+        img.onload = () => { o.ratio = img.naturalWidth / img.naturalHeight || 1; o.h = Math.round(o.w / o.ratio); draw(); };
+        img.onerror = () => { o.img = null; o.color = '#7c3a29'; o.label = 'image failed'; draw(); };
+        if (!isDataUrl) img.crossOrigin = 'anonymous';
+        img.src = src;
+        objects.push(o); selectObject(o.id); draw();
+      }
+      function deleteSelectedObj() { if (selectedObjId == null) return; pushHistory(); const i = objects.findIndex(o => o.id === selectedObjId); if (i >= 0) objects.splice(i, 1); selectedObjId = null; renderObjPanel(); draw(); }
+      function selectObject(id) { selectedObjId = id; ta.blur(); renderObjPanel(); draw(); }
+      function deselectObject() { if (selectedObjId == null) return; selectedObjId = null; renderObjPanel(); }
+
+      function renderObjPanel() {
+        const panel = document.getElementById('objpanel');
+        const o = getSelectedObj();
+        if (!o) { panel.className = 'objpanel empty'; panel.innerHTML = 'No image selected. Click an image to set its wrap.'; return; }
+        panel.className = 'objpanel';
+        const span = columnRects().filter(c => o.x < c.right && o.x + o.w > c.left).length;
+        panel.innerHTML = `
+      <div class="row"><label>Wrap mode</label>
+        <div class="seg" id="objMode">
+          <button data-m="wrap"${o.mode === 'wrap' ? ' class="active"' : ''}>Wrap</button>
+          <button data-m="break"${o.mode === 'break' ? ' class="active"' : ''}>Break</button>
+          <button data-m="inline"${o.mode === 'inline' ? ' class="active"' : ''}>Inline</button>
+        </div></div>
+      <div class="row"><label>Wrap margin: <span class="val" id="omV">${o.margin}</span>px</label><input type="range" id="om" min="0" max="40" value="${o.margin}" /></div>
+      <div class="row"><label>Width: <span class="val" id="owV">${Math.round(o.w)}</span>px</label><input type="range" id="ow" min="60" max="${state.width - 2 * state.padding}" value="${Math.round(o.w)}" /></div>
+      <div class="row"><label>Height: <span class="val" id="ohV">${Math.round(o.h)}</span>px</label><input type="range" id="oh" min="50" max="${state.height - 2 * state.padding}" value="${Math.round(o.h)}" /></div>
+      <div class="row"><label>Snap to span</label><div class="seg" id="objSpan">${Array.from({ length: state.cols }, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join('')}</div></div>
+      <div class="row"><button id="objDel" class="seg" style="width:100%;padding:8px;border-radius:7px;cursor:pointer;color:#b3261e;">Delete image</button></div>
+      <div class="small">Spans <b>${span}</b> column(s).</div>`;
+        panel.querySelectorAll('#objMode button').forEach(btn => btn.addEventListener('click', () => { pushHistory(); o.mode = btn.dataset.m; if (o.mode === 'inline') { o._placed = false; o.anchor = indexFromPoint(o.x + o.w / 2, o.y); } renderObjPanel(); draw(); }));
+        const bind = (id, vId, fn) => { const el = panel.querySelector('#' + id), v = panel.querySelector('#' + vId); historyOnceFor(el); el.addEventListener('input', () => { fn(+el.value); v.textContent = el.value; draw(); }); };
+        bind('om', 'omV', v => o.margin = v);
+        bind('ow', 'owV', v => { o.w = v; if (o.img) o.h = Math.round(o.w / o.ratio); const h = panel.querySelector('#oh'), hv = panel.querySelector('#ohV'); if (h) { h.value = Math.round(o.h); hv.textContent = Math.round(o.h); } });
+        bind('oh', 'ohV', v => o.h = v);
+        panel.querySelectorAll('#objSpan button').forEach(btn => btn.addEventListener('click', () => { pushHistory(); const n = +btn.dataset.n; const cols = columnRects(); const start = columnAtX(o.x + o.w / 2).index; const i0 = Math.min(start, state.cols - n); o.x = cols[i0].left; o.w = cols[Math.min(i0 + n - 1, state.cols - 1)].right - cols[i0].left; if (o.img) o.h = Math.round(o.w / o.ratio); renderObjPanel(); draw(); }));
+        panel.querySelector('#objDel').addEventListener('click', deleteSelectedObj);
+      }
+
+      // ============================================================== render
+      function draw() {
+        syncParas();
+        ctx.clearRect(0, 0, state.width, state.height);
+        const res = layout();
+        lastLines = res.lines; lastResult = res; checkRects = [];
+        const cols = res.cols;
+
+        if (state.guides && !exporting) {
+          ctx.fillStyle = '#fafafa';
+          for (const c of cols) ctx.fillRect(c.left, c.top, c.w, c.bottom - c.top);
+          ctx.strokeStyle = '#eef0f3'; ctx.lineWidth = 1;
+          for (const c of cols) ctx.strokeRect(c.left + .5, c.top + .5, c.w, c.bottom - c.top);
+        }
+
+        // selection highlight
+        if (!exporting && hasSelection()) {
+          const [a, b] = selRange();
+          ctx.fillStyle = 'rgba(26,115,232,.22)';
+          for (const ln of lastLines) {
+            const s = Math.max(a, ln.start), e = Math.min(b, ln.end);
+            if (e > s) { const x1 = ln.caretX[s - ln.start], x2 = ln.caretX[e - ln.start]; ctx.fillRect(x1, ln.y, Math.max(2, x2 - x1), ln.lh); }
+          }
+        }
+
+        // text highlights (per-char hl color)
+        for (const ln of lastLines) {
+          let k = ln.start;
+          while (k < ln.end) {
+            const hl = doc.fmt[k] ? doc.fmt[k].hl : null;
+            if (hl) { let r = k; while (r < ln.end && doc.fmt[r] && doc.fmt[r].hl === hl) r++; ctx.fillStyle = hl; ctx.fillRect(ln.caretX[k - ln.start], ln.y + 1, ln.caretX[r - ln.start] - ln.caretX[k - ln.start], ln.lh - 2); k = r; }
+            else k++;
+          }
+        }
+
+        // list markers
+        for (const ln of lastLines) {
+          if (!ln.marker) continue;
+          const m = ln.marker;
+          const cy = ln.y + ln.lh / 2;
+          ctx.fillStyle = '#3c4043'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+          if (m.type === 'bullet') { ctx.beginPath(); ctx.arc(m.x + 7, cy, 3, 0, 7); ctx.fill(); }
+          else if (m.type === 'number') { ctx.font = '14px Arial'; ctx.fillText(m.text, m.x, cy); }
+          else if (m.type === 'check') {
+            const s = 15, bx = m.x, by = cy - s / 2;
+            ctx.strokeStyle = '#5f6368'; ctx.lineWidth = 1.6; ctx.strokeRect(bx + .5, by + .5, s, s);
+            if (m.checked) { ctx.fillStyle = '#1a73e8'; ctx.fillRect(bx, by, s, s); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + 3, by + 8); ctx.lineTo(bx + 6, by + 11); ctx.lineTo(bx + 12, by + 4); ctx.stroke(); }
+            checkRects.push({ paraIndex: ln.paraIndex, x: bx, y: by, s });
+          }
+          ctx.textBaseline = 'top';
+        }
+
+        // text runs
+        for (const ln of lastLines) {
+          let k = ln.start;
+          while (k < ln.end) {
+            if (doc.text[k] === ' ') { k++; continue; }
+            let wEnd = k; while (wEnd < ln.end && doc.text[wEnd] !== ' ') wEnd++;
+            let s = k;
+            while (s < wEnd) {
+              const a = doc.fmt[s]; let e = s + 1; while (e < wEnd && sameFmt(doc.fmt[e], a)) e++;
+              ctx.font = fontStringFor(a); ctx.fillStyle = a.color; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+              const top = ln.y + Math.max(0, (ln.lh - a.size * 1.18) / 2);
+              const x0 = ln.caretX[s - ln.start];
+              // strike-through checklist done items
+              ctx.fillText(doc.text.slice(s, e), x0, top);
+              if (a.u) { ctx.strokeStyle = a.color; ctx.lineWidth = Math.max(1, a.size / 14); const uy = top + a.size * 1.06; ctx.beginPath(); ctx.moveTo(x0, uy); ctx.lineTo(ln.caretX[e - ln.start], uy); ctx.stroke(); }
+              s = e;
+            }
+            k = wEnd;
+          }
+        }
+
+        // images
+        for (const o of objects) {
+          if (o.type === 'image' && o.img) { try { ctx.drawImage(o.img, o.x, o.y, o.w, o.h); } catch (e) { } }
+          else { ctx.fillStyle = o.color || '#294f7c'; ctx.fillRect(o.x, o.y, o.w, o.h); if (o.label) { ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 13px sans-serif'; ctx.fillText(o.label, o.x + o.w / 2, o.y + o.h / 2); ctx.textAlign = 'left'; ctx.textBaseline = 'top'; } }
+          if (!exporting && o.id === selectedObjId) {
+            ctx.strokeStyle = o.mode === 'wrap' ? '#1a73e8' : (o.mode === 'break' ? '#7c3a29' : '#0f766e'); ctx.lineWidth = 2; ctx.strokeRect(o.x + 1, o.y + 1, o.w - 2, o.h - 2);
+            const h = handleRect(o); ctx.fillStyle = '#f59e0b'; ctx.fillRect(h.x, h.y, h.w, h.h);
+            ctx.fillStyle = ctx.strokeStyle; ctx.font = 'bold 10px sans-serif'; const badge = o.mode.toUpperCase(); const bw = ctx.measureText(badge).width + 10; ctx.fillRect(o.x, o.y - 16, bw, 16); ctx.fillStyle = '#fff'; ctx.textBaseline = 'top'; ctx.fillText(badge, o.x + 5, o.y - 14);
+          }
+        }
+
+        // caret
+        if (!exporting && selectedObjId == null && caretVisible && document.activeElement === ta) {
+          const c = caretXForIndex(sel.focus);
+          ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(c.x + .5, c.y + 2); ctx.lineTo(c.x + .5, c.y + c.lh - 2); ctx.stroke();
+          positionHiddenInput(c);
+        }
+
+        const colW = cols[0] ? Math.round(cols[0].w) : 0;
+        document.getElementById('status').innerHTML =
+          `columns <code>${state.cols}</code> · column width <code>${colW}px</code> · images <code>${objects.length}</code> · ` +
+          (res.overflow ? '<b style="color:#b45309">text overflowed page</b>' : '<b style="color:#15803d">all text placed</b>');
+      }
+      function positionHiddenInput(c) { const r = cv.getBoundingClientRect(); ta.style.left = (r.left + c.x * (r.width / cv.width)) + 'px'; ta.style.top = (r.top + c.y * (r.height / cv.height)) + 'px'; ta.style.zIndex = '0'; }
+
+      // ============================================================== pointer interaction
+      let drag = null;
+      function pos(e) { const r = cv.getBoundingClientRect(); const cx = e.touches ? e.touches[0].clientX : e.clientX; const cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: (cx - r.left) * (cv.width / r.width), y: (cy - r.top) * (cv.height / r.height) }; }
+
+      cv.addEventListener('mousedown', (e) => {
+        const p = pos(e);
+        // checkbox toggle
+        for (const cr of checkRects) { if (p.x >= cr.x && p.x <= cr.x + cr.s && p.y >= cr.y && p.y <= cr.y + cr.s) { pushHistory(); doc.paras[cr.paraIndex].checked = !doc.paras[cr.paraIndex].checked; draw(); return; } }
+        const selObj = getSelectedObj();
+        if (selObj && inHandle(selObj, p.x, p.y)) { drag = { kind: 'resize', o: selObj }; return; }
+        const hit = topObjectAt(p.x, p.y);
+        if (hit) { if (hit.id !== selectedObjId) selectObject(hit.id); drag = { kind: 'move', o: hit, dx: p.x - hit.x, dy: p.y - hit.y }; return; }
+        deselectObject(); ta.focus({ preventScroll: true }); clearTyping();
+        setCaret(indexFromPoint(p.x, p.y), e.shiftKey); drag = { kind: 'select' }; updateToolbar(); draw();
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!drag) { const p = pos(e); const so = getSelectedObj(); cv.style.cursor = (so && inHandle(so, p.x, p.y)) ? 'nwse-resize' : (topObjectAt(p.x, p.y) ? 'move' : 'text'); return; }
+        const p = pos(e);
+        if (drag.kind === 'move') { if (!drag.committed) { pushHistory(); drag.committed = true; } drag.o.x = Math.round(p.x - drag.dx); drag.o.y = Math.round(p.y - drag.dy); if (drag.o.mode === 'inline') drag.o.anchor = indexFromPoint(drag.o.x + drag.o.w / 2, drag.o.y); draw(); }
+        else if (drag.kind === 'resize') { if (!drag.committed) { pushHistory(); drag.committed = true; } const o = drag.o; o.w = Math.max(60, Math.round(p.x - o.x)); o.h = Math.max(50, Math.round(p.y - o.y)); if (o.img) o.h = Math.round(o.w / o.ratio); renderObjPanel(); draw(); }
+        else if (drag.kind === 'select') { setCaret(indexFromPoint(p.x, p.y), true); updateToolbar(); draw(); }
+      });
+      window.addEventListener('mouseup', () => { drag = null; });
+      cv.addEventListener('dblclick', (e) => {
+        if (getSelectedObj()) return;
+        ta.focus({ preventScroll: true });
+        const p = pos(e); const idx = indexFromPoint(p.x, p.y);
+        let a = idx, b = idx;
+        while (a > 0 && /\S/.test(doc.text[a - 1]) && doc.text[a - 1] !== '\n') a--;
+        while (b < doc.text.length && /\S/.test(doc.text[b]) && doc.text[b] !== '\n') b++;
+        sel.anchor = a; sel.focus = b; caretVisible = true; updateToolbar(); draw();
+      });
+      // Safety net: any press on the canvas that is not an image grab returns keyboard focus to the editor.
+      cv.addEventListener('pointerdown', (e) => {
+        const p = pos(e);
+        const onObject = (() => { const so = getSelectedObj(); if (so && inHandle(so, p.x, p.y)) return true; return !!topObjectAt(p.x, p.y); })();
+        if (!onObject) ta.focus({ preventScroll: true });
+      });
+
+      // ============================================================== keyboard
+      ta.addEventListener('input', () => { if (ta.value) { insertText(ta.value); ta.value = ''; afterEdit(); } });
+      ta.addEventListener('keydown', (e) => {
+        const ext = e.shiftKey;
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod) {
+          const k = e.key.toLowerCase();
+          if (k === 'b') { e.preventDefault(); toggleChar('b'); return; }
+          if (k === 'i') { e.preventDefault(); toggleChar('i'); return; }
+          if (k === 'u') { e.preventDefault(); toggleChar('u'); return; }
+          if (k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+          if (k === 'y') { e.preventDefault(); redo(); return; }
+          if (k === 'a') { e.preventDefault(); sel.anchor = 0; sel.focus = doc.text.length; updateToolbar(); draw(); return; }
+        }
+        switch (e.key) {
+          case 'Backspace': e.preventDefault(); backspace(); return;
+          case 'Delete': e.preventDefault(); forwardDelete(); return;
+          case 'Enter': e.preventDefault(); enter(); return;
+          case 'Tab': e.preventDefault(); indentBy(ext ? -1 : 1); return;
+          case 'ArrowLeft': e.preventDefault(); clearTyping(); setCaret((hasSelection() && !ext) ? selRange()[0] : sel.focus - 1, ext); updateToolbar(); draw(); return;
+          case 'ArrowRight': e.preventDefault(); clearTyping(); setCaret((hasSelection() && !ext) ? selRange()[1] : sel.focus + 1, ext); updateToolbar(); draw(); return;
+          case 'ArrowUp': e.preventDefault(); clearTyping(); moveVertical(-1, ext); return;
+          case 'ArrowDown': e.preventDefault(); clearTyping(); moveVertical(1, ext); return;
+          case 'Home': e.preventDefault(); { const ln = lineForIndex(sel.focus); if (ln) setCaret(ln.start, ext); updateToolbar(); draw(); } return;
+          case 'End': e.preventDefault(); { const ln = lineForIndex(sel.focus); if (ln) setCaret(ln.end, ext); updateToolbar(); draw(); } return;
+        }
+      });
+      ta.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text'); if (t) { insertText(t.replace(/\r\n/g, '\n')); afterEdit(); } });
+      ta.addEventListener('blur', () => draw());
+      ta.addEventListener('focus', () => { caretVisible = true; draw(); });
+
+      let nudgeTimer = null;
+      function nudgeHistory() { if (nudgeTimer) { clearTimeout(nudgeTimer); } else { pushHistory(); } nudgeTimer = setTimeout(() => nudgeTimer = null, 600); }
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement === ta) return;
+        const o = getSelectedObj(); if (!o) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelectedObj(); return; }
+        const step = e.shiftKey ? 10 : 2;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); nudgeHistory(); o.x -= step; draw(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); nudgeHistory(); o.x += step; draw(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); nudgeHistory(); o.y -= step; draw(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); nudgeHistory(); o.y += step; draw(); }
+        else if (e.key === 'Escape') { deselectObject(); draw(); }
+      });
+
+      function moveVertical(dir, extend) {
+        const cur = caretXForIndex(sel.focus);
+        if (preferredCaretX == null) preferredCaretX = cur.x;
+        const ln0 = lineForIndex(sel.focus); const colIdx = ln0 ? ln0.colIndex : 0;
+        let pool = lastLines.filter(l => l.colIndex === colIdx && Math.sign(l.y - cur.y) === dir);
+        if (!pool.length) pool = lastLines.filter(l => Math.sign(l.y - cur.y) === dir);
+        if (!pool.length) { const px = preferredCaretX; setCaret(dir < 0 ? 0 : doc.text.length, extend); preferredCaretX = px; updateToolbar(); draw(); return; }
+        let best = pool[0], bd = Infinity;
+        for (const ln of pool) { const d = Math.abs(ln.y - cur.y); if (d < bd) { bd = d; best = ln; } }
+        let k = 0, kd = Infinity;
+        for (let i = 0; i < best.caretX.length; i++) { const d = Math.abs(best.caretX[i] - preferredCaretX); if (d < kd) { kd = d; k = i; } }
+        const px = preferredCaretX; setCaret(best.start + k, extend); preferredCaretX = px; updateToolbar(); draw();
+      }
+
+      // ============================================================== toolbar wiring
+      const $ = id => document.getElementById(id);
+      // populate font list
+      const selFont = $('selFont');
+      FONTS.forEach(([val, name]) => { const o = document.createElement('option'); o.value = val; o.textContent = name; o.style.fontFamily = val; selFont.appendChild(o); });
+
+      $('btnUndo').addEventListener('click', () => { undo(); ta.focus({ preventScroll: true }); });
+      $('btnRedo').addEventListener('click', () => { redo(); ta.focus({ preventScroll: true }); });
+      $('btnBold').addEventListener('click', () => toggleChar('b'));
+      $('btnItalic').addEventListener('click', () => toggleChar('i'));
+      $('btnUnderline').addEventListener('click', () => toggleChar('u'));
+      selFont.addEventListener('change', () => setChar('font', selFont.value));
+      $('selStyle').addEventListener('change', () => setStyle($('selStyle').value));
+      $('sizeInput').addEventListener('change', () => changeSize(0, Math.max(6, Math.min(120, +$('sizeInput').value || 15))));
+      $('sizeDec').addEventListener('click', () => changeSize(-1));
+      $('sizeInc').addEventListener('click', () => changeSize(1));
+      $('colorText').addEventListener('input', () => { $('textColorBar').style.background = $('colorText').value; setChar('color', $('colorText').value); });
+      $('colorHl').addEventListener('input', () => { $('hlColorBar').style.background = $('colorHl').value; setChar('hl', $('colorHl').value); });
+      $('btnHlNone').addEventListener('click', () => setChar('hl', null));
+      $('selAlign').addEventListener('change', () => applyPara(p => p.align = $('selAlign').value));
+      $('selSpacing').addEventListener('change', () => applyPara(p => p.spacing = +$('selSpacing').value));
+      $('btnCheck').addEventListener('click', () => toggleList('check'));
+      $('btnBullet').addEventListener('click', () => toggleList('bullet'));
+      $('btnNumber').addEventListener('click', () => toggleList('number'));
+      $('btnOutdent').addEventListener('click', () => indentBy(-1));
+      $('btnIndent').addEventListener('click', () => indentBy(1));
+
+      function updateToolbar() {
+        const a = curAttr(); const pa = doc.paras[paraIndexAt(sel.focus)] || defaultPara();
+        $('btnBold').classList.toggle('active', !!a.b);
+        $('btnItalic').classList.toggle('active', !!a.i);
+        $('btnUnderline').classList.toggle('active', !!a.u);
+        selFont.value = a.font;
+        $('sizeInput').value = a.size;
+        $('textColorBar').style.background = a.color; $('colorText').value = a.color;
+        $('selStyle').value = pa.style || 'normal';
+        $('selAlign').value = pa.align || 'left';
+        $('selSpacing').value = String(pa.spacing || 1.15);
+        $('btnCheck').classList.toggle('active', pa.list === 'check');
+        $('btnBullet').classList.toggle('active', pa.list === 'bullet');
+        $('btnNumber').classList.toggle('active', pa.list === 'number');
+      }
+
+      // ============================================================== image input
+      $('fileInput').addEventListener('change', (e) => { [...e.target.files].forEach((f, i) => readFileToImage(f, 160 + i * 24, 160 + i * 24)); e.target.value = ''; });
+      function readFileToImage(file, x, y) { if (!file.type.startsWith('image/')) return; const r = new FileReader(); r.onload = () => addImageObject(r.result, true, x, y); r.readAsDataURL(file); }
+      ['dragenter', 'dragover'].forEach(ev => cv.addEventListener(ev, e => { e.preventDefault(); cv.classList.add('dropping'); }));
+      ['dragleave', 'drop'].forEach(ev => cv.addEventListener(ev, e => { e.preventDefault(); cv.classList.remove('dropping'); }));
+      cv.addEventListener('drop', (e) => { const p = pos(e); const dt = e.dataTransfer; if (dt.files && dt.files.length) [...dt.files].forEach((f, i) => readFileToImage(f, p.x + i * 20, p.y + i * 20)); else { const url = dt.getData('text/uri-list') || dt.getData('text/plain'); if (url && /^https?:\/\//i.test(url)) addImageObject(url.trim(), false, p.x, p.y); } });
+
+      // ============================================================== print
+      $('printPdf').addEventListener('click', () => {
+        exporting = true; draw(); let url;
+        try { url = cv.toDataURL('image/png'); } catch (err) { exporting = false; draw(); alert('Print blocked by a cross-origin image. Use uploaded files instead.'); return; }
+        exporting = false; draw();
+        const w = window.open('', '_blank'); w.document.write(`<title>Print</title><style>@page{margin:12mm}body{margin:0}img{width:100%;display:block}</style><img src="${url}" onload="window.print()">`); w.document.close();
+      });
+      $('loadSample').addEventListener('click', () => { pushHistory(); initDoc(SAMPLE, true); updateToolbar(); draw(); ta.focus({ preventScroll: true }); });
+      $('clearText').addEventListener('click', () => { pushHistory(); initDoc('', false); updateToolbar(); draw(); ta.focus({ preventScroll: true }); });
+
+      // ============================================================== page controls
+      function bindRange(id, valId, key, after) { const el = $(id), v = $(valId); historyOnceFor(el); el.addEventListener('input', () => { state[key] = +el.value; v.textContent = el.value; if (after) after(); draw(); }); }
+      bindRange('cols', 'colsVal', 'cols', () => renderObjPanel());
+      bindRange('gap', 'gapVal', 'gap');
+      $('guides').addEventListener('change', e => { state.guides = e.target.checked; draw(); });
+
+      setInterval(() => { if (selectedObjId == null && document.activeElement === ta) { caretVisible = !caretVisible; draw(); } }, 530);
+
+      // ============================================================== boot
+      ctx.font = '15px ' + DEFAULT_FONT;
+      initDoc(SAMPLE, true);
+      updateToolbar();
+      ta.focus({ preventScroll: true });
+      draw();
+    })();
+  </script>
+</body>
+
+</html>

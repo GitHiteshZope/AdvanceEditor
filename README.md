@@ -19,6 +19,14 @@ Standalone canvas document editor with Google-Docs style rich text formatting an
 
 What it can do
 
+🖼️ Drag & drop image positioning
+
+📝 Automatic text wrapping around images
+
+🔄 Dynamic text reflow whenever an image moves
+
+🖼️ Multiple image support while keeping the document layout consistent
+
 ✅ Rich text formatting (Bold, Italic, Underline)
 
 ✅ Headings, paragraphs, and text alignment

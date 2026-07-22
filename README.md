@@ -14,8 +14,32 @@ Standalone canvas document editor with Google-Docs style rich text formatting an
 
 - Multi-column layout (1–5 columns, adjustable gap)
 - Rich text: undo/redo, styles, fonts, bold/italic/underline, colors, highlight, alignment, line spacing, lists, indent
-- Image wrap via band-subtraction layout engine
+- Image wrap
 - Undo/redo covers text, formatting, images, and column settings
+
+What it can do
+
+✅ Rich text formatting (Bold, Italic, Underline)
+
+✅ Headings, paragraphs, and text alignment
+
+✅ Ordered & unordered lists
+
+✅ Tables and hyperlinks
+
+✅ Insert single or multiple images
+
+✅ Drag and reposition images anywhere in the document
+
+✅ Automatic text wrapping around images
+
+✅ Intelligent text reflow when images are moved
+
+✅ Undo / Redo
+
+✅ Copy & Paste support
+
+✅ Export the document as PDF
 
 ## Deployment
 
